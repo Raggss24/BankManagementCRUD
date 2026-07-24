@@ -1,5 +1,7 @@
 package com.bank.main;
 
+import java.util.Scanner;
+
 import com.bank.entity.Account;
 import com.bank.entity.Customer;
 import com.bank.service.CustomerService;
@@ -8,66 +10,155 @@ public class Main {
 
     public static void main(String[] args) {
 
+        Scanner sc = new Scanner(System.in);
         CustomerService service = new CustomerService();
 
-        // Create Account
+        int choice;
 
-        Account account = new Account();
+        do {
 
-        account.setAccountNumber(1001);
+            System.out.println("\n====================================");
+            System.out.println("      BANK MANAGEMENT SYSTEM");
+            System.out.println("====================================");
+            System.out.println("1. Create Customer");
+            System.out.println("2. View All Customers");
+            System.out.println("3. Search by Account Number");
+            System.out.println("4. Update Customer");
+            System.out.println("5. Delete Accounts (Balance < 100)");
+            System.out.println("6. Search Customer by Email");
+            System.out.println("7. Exit");
+            System.out.print("Enter your choice : ");
 
-        account.setAccountType("Savings");
+            choice = sc.nextInt();
 
-        account.setBalance(5000);
+            switch (choice) {
 
-        // Create Customer
+            case 1:
 
-        Customer customer = new Customer();
+                Account account = new Account();
 
-        customer.setName("Guru");
+                System.out.print("Enter Account Number : ");
+                account.setAccountNumber(sc.nextLong());
 
-        customer.setEmail("guru@gmail.com");
+                sc.nextLine();
 
-        customer.setPhone("9876543210");
+                System.out.print("Enter Account Type : ");
+                account.setAccountType(sc.nextLine());
 
-        customer.setAccount(account);
+                System.out.print("Enter Balance : ");
+                account.setBalance(sc.nextDouble());
 
-        // Save
+                sc.nextLine();
 
-        service.save(customer);
+                Customer customer = new Customer();
 
-        // Pagination
+                System.out.print("Enter Customer Name : ");
+                customer.setName(sc.nextLine());
 
-        System.out.println("----- All Customers -----");
+                System.out.print("Enter Email : ");
+                customer.setEmail(sc.nextLine());
 
-        service.getAllCustomers(1, 5)
+                System.out.print("Enter Phone : ");
+                customer.setPhone(sc.nextLine());
 
-                .forEach(System.out::println);
+                customer.setAccount(account);
 
-        // JPQL
+                service.save(customer);
 
-        System.out.println("----- Search By Account Number -----");
+                break;
 
-        System.out.println(service.getByAccountNumber(1001));
+            case 2:
 
-        // Update
+                System.out.print("Enter Page Number : ");
+                int page = sc.nextInt();
 
-        customer.setPhone("9999999999");
+                System.out.print("Enter Page Size : ");
+                int size = sc.nextInt();
 
-        service.update(customer);
+                service.getAllCustomers(page, size)
+                        .forEach(System.out::println);
 
-        // Find By Email
+                break;
 
-        System.out.println("----- Search By Email -----");
+            case 3:
 
-        service.findByEmail("guru@gmail.com")
+                System.out.print("Enter Account Number : ");
+                long acc = sc.nextLong();
 
-                .forEach(System.out::println);
+                try {
+                    System.out.println(service.getByAccountNumber(acc));
+                } catch (Exception e) {
+                    System.out.println("Customer Not Found.");
+                }
 
-        // Delete
+                break;
 
-        service.deleteLowBalance();
+            case 4:
+
+                System.out.print("Enter Account Number : ");
+                long accountNo = sc.nextLong();
+
+                Customer updateCustomer;
+
+                try {
+
+                    updateCustomer = service.getByAccountNumber(accountNo);
+
+                    sc.nextLine();
+
+                    System.out.print("Enter New Name : ");
+                    updateCustomer.setName(sc.nextLine());
+
+                    System.out.print("Enter New Email : ");
+                    updateCustomer.setEmail(sc.nextLine());
+
+                    System.out.print("Enter New Phone : ");
+                    updateCustomer.setPhone(sc.nextLine());
+
+                    service.update(updateCustomer);
+
+                } catch (Exception e) {
+
+                    System.out.println("Customer Not Found.");
+
+                }
+
+                break;
+
+            case 5:
+
+                service.deleteLowBalance();
+
+                break;
+
+            case 6:
+
+                sc.nextLine();
+
+                System.out.print("Enter Email : ");
+
+                String email = sc.nextLine();
+
+                service.findByEmail(email)
+                        .forEach(System.out::println);
+
+                break;
+
+            case 7:
+
+                System.out.println("Thank You for using Bank Management System.");
+
+                break;
+
+            default:
+
+                System.out.println("Invalid Choice.");
+
+            }
+
+        } while (choice != 7);
+
+        sc.close();
 
     }
-
 }
